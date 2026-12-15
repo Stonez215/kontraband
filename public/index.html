@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0b0a">
+<title>KontraBand</title>
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="stamp">KONTRA</span><span>BAND</span></div>
+  <div class="money" id="money" title="fal balance and what you spent this month"></div>
+  <button class="btn ghost small" id="logout" type="button">Sign out</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="art" class="on" type="button">Art</button>
+  <button data-tab="music" type="button">Music</button>
+  <button data-tab="voice" type="button">Voice</button>
+  <button data-tab="library" type="button">Library</button>
+  <button data-tab="import" type="button">Import</button>
+</nav>
+
+<main>
+<!-- ART -->
+<section id="tab-art" class="tab on">
+  <div class="panel">
+    <h2>Make art</h2>
+    <label for="art-prompt">What do you want to see?</label>
+    <textarea id="art-prompt" rows="4" maxlength="4000" placeholder="A drummer on a rooftop in Dakar at sunset, film grain, gold light"></textarea>
+    <div class="row">
+      <button class="btn ghost small ai-only" id="art-upgrade" type="button">Upgrade my prompt</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="art-engine">Engine</label>
+        <select id="art-engine">
+          <option value="pro">Pro (Nano Banana Pro)</option>
+          <option value="fast">Fast and cheap (Flux 2)</option>
+        </select>
+      </div>
+      <div>
+        <label for="art-aspect">Shape</label>
+        <select id="art-aspect"></select>
+      </div>
+      <div>
+        <label for="art-count">How many</label>
+        <select id="art-count"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+      </div>
+      <div class="pro-only">
+        <label for="art-res">Size</label>
+        <select id="art-res"><option value="1K">1K</option><option value="2K">2K</option><option value="4K">4K (costs double)</option></select>
+      </div>
+    </div>
+    <div class="pro-only">
+      <label>Reference pictures (optional)</label>
+      <div class="refs" id="art-refs"></div>
+      <div class="row">
+        <button class="btn ghost small" id="art-ref-lib" type="button">Pick from library</button>
+        <label class="btn ghost small file-btn">Upload a picture<input type="file" id="art-ref-up" accept="image/*" hidden></label>
+      </div>
+    </div>
+    <button class="btn primary wide" id="art-go" type="button">Make it</button>
+  </div>
+  <h3>Latest art</h3>
+  <div class="cards" id="art-latest"></div>
+</section>
+
+<!-- MUSIC -->
+<section id="tab-music" class="tab">
+  <div class="seg" id="music-mode">
+    <button data-m="beat" class="on" type="button">Beat</button>
+    <button data-m="song" type="button">Song with vocals</button>
+  </div>
+
+  <div class="panel" id="beat-panel">
+    <h2>Make a beat</h2>
+    <label for="beat-title">Name (optional)</label>
+    <input id="beat-title" maxlength="100" placeholder="Afro-Tek 1">
+    <label for="beat-prompt">Describe the beat</label>
+    <textarea id="beat-prompt" rows="4" maxlength="1500" placeholder="Afro-Latin hip hop, 96 BPM, djembe and congas, deep 808, dark piano"></textarea>
+    <div class="row"><button class="btn ghost small ai-only" id="beat-upgrade" type="button">Upgrade my prompt</button></div>
+    <div class="grid2">
+      <div><label for="beat-quality">Quality</label>
+        <select id="beat-quality"><option value="best">Best (Mureka 9.5)</option><option value="cheap">Cheaper (Mureka 9)</option></select></div>
+      <div><label for="beat-format">File</label>
+        <select id="beat-format"><option value="mp3">MP3</option><option value="wav">WAV</option></select></div>
+    </div>
+    <button class="btn primary wide" id="beat-go" type="button">Make the beat</button>
+  </div>
+
+  <div class="panel hidden" id="song-panel">
+    <h2>Make a song</h2>
+    <label for="song-title">Song name (optional)</label>
+    <input id="song-title" maxlength="100">
+    <label for="song-lyrics">Your lyrics</label>
+    <textarea id="song-lyrics" rows="10" maxlength="5000" placeholder="[Verse]&#10;...&#10;&#10;[Chorus]&#10;..."></textarea>
+    <p class="hint">Use [Verse], [Chorus], [Bridge] on their own lines to shape the song. Leave lyrics empty to let the AI write them (costs more).</p>
+    <label for="song-prompt">Style</label>
+    <textarea id="song-prompt" rows="3" maxlength="1000" placeholder="Afrobeat meets boom bap, warm male vocals, live percussion"></textarea>
+    <div class="grid2">
+      <div><label for="song-voice">Voice</label><select id="song-voice"></select></div>
+      <div><label for="song-quality">Quality</label>
+        <select id="song-quality"><option value="best">Best (Mureka 9.5)</option><option value="cheap">Cheaper (Mureka 9)</option></select></div>
+      <div><label for="song-length">Length</label>
+        <select id="song-length"><option value="">Let it decide</option><option value="120">2 min</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option></select></div>
+      <div><label for="song-format">File</label>
+        <select id="song-format"><option value="mp3">MP3</option><option value="wav">WAV</option></select></div>
+    </div>
+    <button class="btn primary wide" id="song-go" type="button">Make the song</button>
+  </div>
+
+  <h3>Latest music</h3>
+  <div class="tracks" id="music-latest"></div>
+</section>
+
+<!-- VOICE -->
+<section id="tab-voice" class="tab">
+  <div class="panel">
+    <h2>Clone your singing voice</h2>
+    <ol class="steps">
+      <li>Record yourself singing with <b>no beat behind you</b> and no noise. At least 15 seconds. Only 30 seconds get used.</li>
+      <li>Upload it here, pick where the best part starts, and give the voice a name.</li>
+      <li>Press Clone. It costs about <b>$3.50</b> one time. Then pick the voice on the Music tab under Song with vocals.</li>
+    </ol>
+    <p class="hint">This voice works with Mureka songs only.</p>
+    <label class="btn ghost file-btn">Upload a recording<input type="file" id="voice-up" accept="audio/*" hidden></label>
+    <div id="voice-sample" class="hidden">
+      <audio id="voice-audio" controls preload="metadata"></audio>
+      <div class="grid2">
+        <div><label for="voice-start">Start at (seconds)</label><input id="voice-start" type="number" min="0" step="1" value="0"></div>
+        <div><label for="voice-name">Voice name</label><input id="voice-name" maxlength="60" value="Maic Da Great"></div>
+      </div>
+      <button class="btn primary wide" id="voice-go" type="button">Clone this voice</button>
+    </div>
+  </div>
+  <h3>Your voices</h3>
+  <div id="voice-list" class="list"></div>
+</section>
+
+<!-- LIBRARY -->
+<section id="tab-library" class="tab">
+  <div class="filters">
+    <div class="seg" id="lib-type">
+      <button data-t="" class="on" type="button">All</button>
+      <button data-t="art" type="button">Art</button>
+      <button data-t="music" type="button">Music</button>
+      <button data-t="video" type="button">Video</button>
+      <button data-t="fav" type="button">Favorites</button>
+    </div>
+    <div class="row">
+      <select id="lib-source" aria-label="Where it came from">
+        <option value="">From anywhere</option><option value="kontraband">Made in KontraBand</option>
+        <option value="midjourney">Midjourney</option><option value="suno">Suno</option><option value="higgsfield">Higgsfield</option><option value="other">Other</option>
+      </select>
+      <input id="lib-q" type="search" placeholder="Search names, prompts, lyrics" aria-label="Search">
+    </div>
+    <p class="muted" id="lib-count"></p>
+  </div>
+  <div class="cards" id="lib-grid"></div>
+  <button class="btn ghost wide hidden" id="lib-more" type="button">Show more</button>
+</section>
+
+<!-- IMPORT -->
+<section id="tab-import" class="tab">
+  <div class="panel">
+    <h2>Bring in your old stuff</h2>
+    <p class="hint">Pick the files or a whole folder from your hard drive. Files already in KontraBand are skipped, so running it twice is safe.</p>
+    <div class="grid2">
+      <div><label for="imp-source">Where they came from</label>
+        <select id="imp-source"><option value="suno">Suno</option><option value="midjourney">Midjourney</option><option value="higgsfield">Higgsfield</option><option value="other">Other</option></select></div>
+      <div><label for="imp-as">Audio files are</label>
+        <select id="imp-as"><option value="audio">Mixed (sort later)</option><option value="song">Songs</option><option value="beat">Beats</option></select></div>
+    </div>
+    <div class="row">
+      <label class="btn primary file-btn">Pick files<input type="file" id="imp-files" multiple accept="image/*,audio/*,video/*" hidden></label>
+      <label class="btn ghost file-btn">Pick a folder<input type="file" id="imp-folder" webkitdirectory multiple hidden></label>
+    </div>
+    <p class="hint" id="imp-limit"></p>
+    <div id="imp-progress" class="hidden">
+      <div class="bar"><div id="imp-bar"></div></div>
+      <p id="imp-text"></p>
+      <button class="btn ghost small" id="imp-stop" type="button">Stop</button>
+    </div>
+    <ul id="imp-problems" class="problems"></ul>
+  </div>
+  <div class="panel">
+    <h3>Storage</h3>
+    <p id="storage"></p>
+  </div>
+</section>
+</main>
+
+<!-- Jobs tray -->
+<div class="tray hidden" id="tray">
+  <button class="tray-head" id="tray-head" type="button"></button>
+  <ul id="tray-list"></ul>
+</div>
+
+<!-- Item detail -->
+<dialog id="detail"><div id="detail-body"></div></dialog>
+<!-- Library picker -->
+<dialog id="picker">
+  <div class="picker-head"><h3>Pick pictures</h3><button class="btn primary small" id="picker-done" type="button">Done</button></div>
+  <div class="cards" id="picker-grid"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

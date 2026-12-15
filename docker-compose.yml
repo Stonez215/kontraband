@@ -1,0 +1,31 @@
+# KontraBand on the AppHub server (Coolify's Traefik proxy handles HTTPS).
+# It answers at https://kingjordanapps.com/kontraband
+# priority=100 makes /kontraband win over the homepage router (kjhome), whose rule is longer.
+services:
+  kontraband:
+    build: .
+    container_name: kontraband
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    networks:
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.middlewares.kontraband-https.redirectscheme.scheme=https
+      - traefik.http.routers.kontraband-http.rule=Host(`kingjordanapps.com`) && PathPrefix(`/kontraband`)
+      - traefik.http.routers.kontraband-http.entrypoints=http
+      - traefik.http.routers.kontraband-http.priority=100
+      - traefik.http.routers.kontraband-http.middlewares=kontraband-https
+      - traefik.http.routers.kontraband.rule=Host(`kingjordanapps.com`) && PathPrefix(`/kontraband`)
+      - traefik.http.routers.kontraband.entrypoints=https
+      - traefik.http.routers.kontraband.priority=100
+      - traefik.http.routers.kontraband.tls=true
+      - traefik.http.routers.kontraband.tls.certresolver=letsencrypt
+      - traefik.http.services.kontraband.loadbalancer.server.port=3000
+
+networks:
+  coolify:
+    external: true
